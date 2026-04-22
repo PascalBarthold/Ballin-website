@@ -1,282 +1,481 @@
-import { useState, useCallback } from "react";
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BALLIN – Indoor Sports Center Nenzing</title>
+<meta name="description" content="BALLIN Indoor Sports Center Nenzing – Padel, Soccer & Padbol. Vollautomatisch 24/7 im Walgau, Vorarlberg.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dark:#0a0a0a;--card:#111;--border:#222;--gray:#888;--green:#27A06A}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--dark);color:#eee;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+img{max-width:100%}
 
-const defaultContent = {
-  hero: {
-    badge: "Neu in Vorarlberg · Eröffnung 2027",
-    title: "BALLIN",
-    sub: "Indoor Sports Center Nenzing",
-    loc: "Nenzing, Vorarlberg · Walgau",
-    btn1: "Jetzt vormerken",
-    btn2: "Mehr erfahren",
-  },
-  stats: [
-    { val: "4", lbl: "Padel Courts" },
-    { val: "1", lbl: "Soccer Feld" },
-    { val: "2", lbl: "Padbol Courts" },
-    { val: "24/7", lbl: "Geöffnet" },
-  ],
-  sports: [
-    { icon: "🎾", name: "Padel Tennis", desc: "4 Indoor Courts · Glaswandkonstruktion · LED-Beleuchtung · Kunstrasen · Stundenbuchung via App", tag: "Hauptsport", tagColor: "#1a3a2a", tagText: "#27A06A" },
-    { icon: "⚽", name: "Indoor Soccer", desc: "1 Feld · 14×26m · Kunstrasen · Vollbanden · Tore · Für Teams von 5v5 bis 7v7 buchbar", tag: "Teamsport", tagColor: "#1a3a2a", tagText: "#27A06A" },
-    { icon: "🏐", name: "Padbol", desc: "2 Courts · 10×6m · Fußball trifft Padel · Glaswände · Einziger Anbieter in ganz Vorarlberg", tag: "Alleinstellungsmerkmal", tagColor: "#2a1a10", tagText: "#d4603a" },
-  ],
-  steps: [
-    { num: "1", title: "Court buchen", desc: "Wähle deinen Wunschtag in der App, buche deinen Court – kostenlos stornierbar bis 15 Min. vorher." },
-    { num: "2", title: "Team einpacken", desc: "Schnapp dir deine Freunde oder Kollegen. Schläger sind vor Ort buchbar – nichts mitbringen nötig." },
-    { num: "3", title: "Spielen!", desc: "QR-Code scannen, Tür öffnet sich automatisch, Licht geht an – und los geht der Spaß!" },
-  ],
-  pricing: [
-    { name: "Einzelbuchung", val: "25", unit: "€ / Stunde", desc: "Pro Padel Court · 4 Spieler teilen", features: ["1 Court · 60 Minuten", "Bis 15 Min. vorher stornierbar", "App-Buchung", "QR-Code Zutritt"], featured: false },
-    { name: "10er Block", val: "220", unit: "€ / 10 Std.", desc: "Spare 30 € gegenüber Einzelbuchung", features: ["10 Stunden Guthaben", "12 Monate gültig", "Alle Courts nutzbar", "Übertragbar auf Freunde", "Priorität bei Events"], featured: true },
-    { name: "Monats-Abo", val: "79", unit: "€ / Monat", desc: "Unbegrenzt spielen – echte Freiheit", features: ["Unlimitierte Bookings", "Alle 3 Sportarten", "10% Rabatt auf Events", "Monatlich kündbar", "Schläger inklusive"], featured: false },
-  ],
-  banner: {
-    title: "Mehr als nur ein Sport. BALLIN verbindet Menschen.",
-    sub: "Egal ob Anfänger oder Fortgeschrittener – bei BALLIN findet jeder seinen Platz.",
-  },
-  contact: {
-    address: "Nenzing, Vorarlberg",
-    email: "info@ballin-sports.at",
-    opening: "Eröffnung: Ende 2027",
-  },
-};
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(12px);border-bottom:1px solid #1a1a1a;padding:0 40px;height:60px;display:flex;align-items:center;justify-content:space-between;transition:background .3s}
+.nav-logo{font-size:20px;font-weight:900;color:#fff;letter-spacing:-1px;text-transform:uppercase}
+.nav-links{display:flex;gap:28px;font-size:12px;color:#666}
+.nav-links a{transition:color .15s}.nav-links a:hover{color:#fff}
+.nav-cta{background:#fff;color:#0a0a0a;font-size:12px;font-weight:700;padding:8px 18px;border-radius:6px;transition:opacity .15s}
+.nav-cta:hover{opacity:.85}
 
-const SYSTEM = `Du bist ein Website-Editor für BALLIN Indoor Sports Center Nenzing. 
-Der Nutzer beschreibt auf Deutsch was er ändern will. 
-Du antwortest NUR mit einem validen JSON-Objekt das die gesamte Content-Struktur enthält – komplett ausgefüllt, kein Text davor oder danach, keine Markdown-Backticks.
-Die Struktur ist IMMER exakt diese:
-{
-  "hero": { "badge": string, "title": string, "sub": string, "loc": string, "btn1": string, "btn2": string },
-  "stats": [{ "val": string, "lbl": string }] (immer 4 Einträge),
-  "sports": [{ "icon": string, "name": string, "desc": string, "tag": string, "tagColor": string, "tagText": string }] (immer 3 Einträge),
-  "steps": [{ "num": string, "title": string, "desc": string }] (immer 3 Einträge),
-  "pricing": [{ "name": string, "val": string, "unit": string, "desc": string, "features": string[], "featured": boolean }] (immer 3 Einträge),
-  "banner": { "title": string, "sub": string },
-  "contact": { "address": string, "email": string, "opening": string }
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;background:radial-gradient(ellipse at 30% 50%,#1a1a1a 0%,#050505 70%);overflow:hidden;padding:80px 20px 60px}
+.hero-grid{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(255,255,255,.02) 59px,rgba(255,255,255,.02) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(255,255,255,.02) 59px,rgba(255,255,255,.02) 60px)}
+.hero-content{position:relative;z-index:1;max-width:800px}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;padding:5px 14px;border-radius:20px;margin-bottom:28px;text-transform:uppercase}
+.hero h1{font-size:clamp(72px,14vw,130px);font-weight:900;color:#fff;letter-spacing:-4px;line-height:1;margin-bottom:10px;text-transform:uppercase}
+.hero-sub{font-size:18px;color:#777;margin-bottom:6px}
+.hero-loc{font-size:13px;color:#333;margin-bottom:36px}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+.btn-w{background:#fff;color:#0a0a0a;font-size:13px;font-weight:700;padding:12px 26px;border-radius:7px;transition:opacity .15s;cursor:pointer}
+.btn-w:hover{opacity:.85}
+.btn-o{background:transparent;color:#eee;font-size:13px;padding:12px 26px;border-radius:7px;border:1px solid #333;transition:border-color .15s;cursor:pointer}
+.btn-o:hover{border-color:#666}
+.hero-stats{display:flex;gap:48px;justify-content:center;position:relative;z-index:1}
+.hs{text-align:center}
+.hs-v{font-size:24px;font-weight:900;color:#fff}
+.hs-l{font-size:9px;color:#444;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+/* ── SECTIONS ── */
+.section{padding:88px 40px;max-width:1160px;margin:0 auto}
+.section-dark{padding:88px 0;background:#050505;border-top:1px solid #161616;border-bottom:1px solid #161616}
+.section-dark .inner{max-width:1160px;margin:0 auto;padding:0 40px}
+.section-white{padding:88px 40px;background:#fff}
+.lbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#555;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.lbl::before{content:'';width:2px;height:14px;background:#fff;border-radius:1px}
+h2{font-size:clamp(26px,4vw,40px);font-weight:900;color:#fff;line-height:1.1;margin-bottom:14px;text-transform:uppercase;letter-spacing:-1px}
+.section-white h2{color:#0a0a0a}
+.lead{font-size:15px;color:var(--gray);line-height:1.75;max-width:520px}
+
+/* ── SPORTS ── */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.sport-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s,transform .2s}
+.sport-card:hover{border-color:#444;transform:translateY(-3px)}
+.sport-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:56px}
+.sport-img.p{background:linear-gradient(135deg,#0a2a1a,#0d3a22)}
+.sport-img.s{background:linear-gradient(135deg,#0a1f06,#0e2e08)}
+.sport-img.pb{background:linear-gradient(135deg,#2a0e06,#3a1208)}
+.sport-body{padding:18px}
+.sport-body h3{font-size:16px;font-weight:700;color:#fff;margin-bottom:6px}
+.sport-body p{font-size:12px;color:var(--gray);line-height:1.6;margin-bottom:12px}
+.tag{display:inline-block;font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px}
+
+/* ── STEPS ── */
+.grid-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:40px}
+.step{text-align:center}
+.step-n{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.step h3{font-size:15px;font-weight:700;color:#fff;margin-bottom:7px}
+.step p{font-size:12px;color:var(--gray);line-height:1.7}
+
+/* ── AUTO ── */
+.grid-auto{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+.auto-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+.auto-icon{font-size:22px;margin-bottom:12px}
+.auto-card h4{font-size:13px;font-weight:700;color:#fff;margin-bottom:5px}
+.auto-card p{font-size:11px;color:var(--gray);line-height:1.6}
+.auto-banner{background:#0d1f2d;border:1px solid #1a3a5a;border-radius:10px;padding:14px 24px;margin-top:14px;text-align:center}
+.auto-banner span{font-size:11px;color:#5a9ae0}
+.auto-banner strong{color:#85b7eb}
+
+/* ── PRICING ── */
+.grid-price{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.price-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px;position:relative;transition:border-color .2s}
+.price-card.hot{border-color:#fff}
+.price-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;color:#0a0a0a;font-size:9px;font-weight:700;padding:3px 12px;border-radius:20px;white-space:nowrap}
+.price-name{font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.price-val{font-size:34px;font-weight:900;color:#fff;margin-bottom:4px}
+.price-val small{font-size:13px;color:#555;font-weight:400}
+.price-desc{font-size:11px;color:#333;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #1a1a1a}
+.price-feat{list-style:none;display:flex;flex-direction:column;gap:9px}
+.price-feat li{font-size:12px;color:var(--gray);display:flex;gap:7px}
+.price-feat li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+.price-btn{display:block;text-align:center;margin-top:22px;padding:10px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid var(--border);color:#eee;transition:all .15s;cursor:pointer}
+.price-btn:hover{border-color:#fff;color:#fff}
+.price-card.hot .price-btn{background:#fff;color:#0a0a0a;border-color:#fff}
+.price-card.hot .price-btn:hover{opacity:.88}
+
+/* ── BANNER ── */
+.section-white .lbl::before{background:#0a0a0a}
+.section-white .lbl{color:#999}
+.banner-h{font-size:clamp(24px,3.5vw,36px);font-weight:900;color:#0a0a0a;letter-spacing:-1px;text-transform:uppercase;max-width:600px;margin:0 auto 14px;line-height:1.1}
+.banner-sub{font-size:14px;color:#666;max-width:440px;margin:0 auto 28px;line-height:1.7}
+.banner-btns{display:flex;gap:10px;justify-content:center}
+.btn-dark{background:#0a0a0a;color:#fff;font-size:13px;font-weight:700;padding:12px 24px;border-radius:7px;cursor:pointer;transition:opacity .15s}
+.btn-dark:hover{opacity:.85}
+.btn-light{border:1px solid #ccc;color:#333;font-size:13px;padding:12px 24px;border-radius:7px;cursor:pointer;transition:border-color .15s}
+.btn-light:hover{border-color:#0a0a0a}
+
+/* ── TESTIMONIALS ── */
+.grid-testi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+.testi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px}
+.stars{color:#fff;font-size:12px;margin-bottom:10px}
+.testi-text{font-size:13px;color:#ccc;line-height:1.7;margin-bottom:14px;font-style:italic}
+.testi-author{font-size:11px;font-weight:700;color:#fff}
+.testi-role{font-size:10px;color:#444;margin-top:2px}
+
+/* ── FAQ ── */
+.faq{margin-top:40px;display:flex;flex-direction:column;gap:10px}
+.faq-item{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.faq-q{padding:16px 20px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;transition:color .15s}
+.faq-q:hover{color:#aaa}
+.faq-arr{transition:transform .3s;font-size:11px;color:#555}
+.faq-item.open .faq-arr{transform:rotate(180deg)}
+.faq-a{padding:0 20px;font-size:12px;color:var(--gray);line-height:1.75;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s}
+.faq-item.open .faq-a{max-height:300px;padding:0 20px 16px}
+
+/* ── NEWSLETTER ── */
+.nl-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:44px;display:flex;align-items:center;gap:48px}
+.nl-text{flex:1}
+.nl-form{display:flex;gap:8px;flex-shrink:0}
+.nl-form input{background:#0a0a0a;border:1px solid #333;color:#eee;padding:10px 14px;border-radius:7px;font-size:12px;width:220px;outline:none;transition:border-color .15s}
+.nl-form input:focus{border-color:#fff}
+.nl-form button{background:#fff;color:#0a0a0a;font-weight:700;font-size:12px;padding:10px 18px;border:none;border-radius:7px;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.nl-form button:hover{opacity:.85}
+
+/* ── FOOTER ── */
+footer{background:#050505;border-top:1px solid #161616;padding:56px 40px 28px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;max-width:1160px;margin:0 auto;padding-bottom:40px;border-bottom:1px solid #161616}
+.footer-logo{font-size:20px;font-weight:900;color:#fff;letter-spacing:-1px;text-transform:uppercase;margin-bottom:10px}
+.footer-desc{font-size:12px;color:#333;line-height:1.75;margin-bottom:16px}
+.footer-contact{font-size:11px;color:#2a2a2a;line-height:2.1}
+.footer-contact a{color:#2a2a2a;transition:color .15s}
+.footer-contact a:hover{color:#888}
+.footer-col h4{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#333;margin-bottom:14px}
+.footer-col a{display:block;font-size:12px;color:#2a2a2a;margin-bottom:8px;transition:color .15s}
+.footer-col a:hover{color:#eee}
+.footer-bottom{max-width:1160px;margin:22px auto 0;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#222}
+.social{display:flex;gap:16px}
+.social a{color:#222;transition:color .15s;font-size:11px}
+.social a:hover{color:#888}
+
+/* ── RESPONSIVE ── */
+@media(max-width:800px){
+  nav{padding:0 20px}.nav-links{display:none}
+  .grid-3,.grid-steps,.grid-price,.grid-auto,.grid-testi{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .nl-wrap{flex-direction:column}.nl-form{flex-direction:column;width:100%}
+  .nl-form input{width:100%}
+  .section,.section-white{padding:60px 20px}
+  .section-dark .inner{padding:0 20px}
+  .hero-stats{gap:24px;flex-wrap:wrap}
 }
-Ändere NUR was der Nutzer sagt. Alles andere bleibt exakt gleich. Antworte IMMER nur mit dem JSON.`;
+</style>
+</head>
+<body>
 
-export default function App() {
-  const [content, setContent] = useState(defaultContent);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [log, setLog] = useState([]);
-  const [tab, setTab] = useState("preview");
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">BALLIN</div>
+  <div class="nav-links">
+    <a href="#sport">Sport</a>
+    <a href="#automation">24/7</a>
+    <a href="#preise">Preise</a>
+    <a href="#faq">FAQ</a>
+    <a href="#kontakt">Kontakt</a>
+  </div>
+  <a href="#kontakt" class="nav-cta">Jetzt vormerken</a>
+</nav>
 
-  const applyChange = useCallback(async () => {
-    if (!input.trim()) return;
-    setLoading(true);
-    const msg = input.trim();
-    setInput("");
-    setLog(l => [...l, { role: "user", text: msg }]);
-
-    try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 2000,
-          system: SYSTEM,
-          messages: [
-            { role: "user", content: `Aktueller Content:\n${JSON.stringify(content)}\n\nÄnderung: ${msg}` }
-          ],
-        }),
-      });
-      const data = await res.json();
-      const raw = data.content?.[0]?.text || "";
-      const clean = raw.replace(/```json|```/g, "").trim();
-      const parsed = JSON.parse(clean);
-      setContent(parsed);
-      setLog(l => [...l, { role: "ai", text: "✓ Website aktualisiert!" }]);
-    } catch (e) {
-      setLog(l => [...l, { role: "ai", text: "❌ Fehler – versuche es nochmal." }]);
-    }
-    setLoading(false);
-  }, [input, content]);
-
-  const c = content;
-
-  const Website = () => (
-    <div style={{ fontFamily: "system-ui,sans-serif", background: "#0a0a0a", color: "#eee", minHeight: "100vh", fontSize: 14 }}>
-      {/* NAV */}
-      <nav style={{ background: "rgba(10,10,10,.95)", borderBottom: "1px solid #222", padding: "0 32px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ fontWeight: 900, fontSize: 18, letterSpacing: -1, textTransform: "uppercase" }}>BALLIN</div>
-        <div style={{ display: "flex", gap: 24, fontSize: 12, color: "#888" }}>
-          <span>Sport</span><span>Preise</span><span>24/7</span><span>FAQ</span>
-        </div>
-        <div style={{ background: "#fff", color: "#0a0a0a", fontWeight: 700, fontSize: 12, padding: "7px 16px", borderRadius: 6 }}>Jetzt buchen</div>
-      </nav>
-
-      {/* HERO */}
-      <div style={{ minHeight: 420, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "80px 32px 60px", background: "radial-gradient(ellipse at 30% 50%,#1a1a1a 0%,#050505 70%)", position: "relative" }}>
-        <div style={{ display: "inline-block", background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.15)", color: "#fff", fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", padding: "4px 12px", borderRadius: 20, marginBottom: 20 }}>{c.hero.badge}</div>
-        <div style={{ fontSize: 72, fontWeight: 900, color: "#fff", letterSpacing: -3, lineHeight: 1, marginBottom: 8, textTransform: "uppercase" }}>{c.hero.title}</div>
-        <div style={{ fontSize: 16, color: "#888", marginBottom: 6 }}>{c.hero.sub}</div>
-        <div style={{ fontSize: 12, color: "#333", marginBottom: 28 }}>{c.hero.loc}</div>
-        <div style={{ display: "flex", gap: 10 }}>
-          <div style={{ background: "#fff", color: "#0a0a0a", fontWeight: 700, fontSize: 13, padding: "10px 22px", borderRadius: 7 }}>{c.hero.btn1}</div>
-          <div style={{ border: "1px solid #333", color: "#eee", fontSize: 13, padding: "10px 22px", borderRadius: 7 }}>{c.hero.btn2}</div>
-        </div>
-        <div style={{ display: "flex", gap: 40, marginTop: 40 }}>
-          {c.stats.map((s, i) => (
-            <div key={i} style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 22, fontWeight: 900, color: "#fff" }}>{s.val}</div>
-              <div style={{ fontSize: 9, color: "#444", letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 2 }}>{s.lbl}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* SPORTS */}
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "64px 32px" }}>
-        <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#555", marginBottom: 12, borderLeft: "2px solid #fff", paddingLeft: 10 }}>UNSER ANGEBOT</div>
-        <div style={{ fontSize: 32, fontWeight: 900, color: "#fff", letterSpacing: -1, textTransform: "uppercase", marginBottom: 8 }}>Drei Sportarten. Ein Ort.</div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14, marginTop: 32 }}>
-          {c.sports.map((s, i) => (
-            <div key={i} style={{ background: "#111", border: "1px solid #222", borderRadius: 12, overflow: "hidden" }}>
-              <div style={{ height: 120, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48, background: i === 0 ? "#0a2a1a" : i === 1 ? "#0a1f06" : "#2a0e06" }}>{s.icon}</div>
-              <div style={{ padding: 18 }}>
-                <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 6 }}>{s.name}</div>
-                <div style={{ fontSize: 12, color: "#888", lineHeight: 1.6, marginBottom: 12 }}>{s.desc}</div>
-                <span style={{ fontSize: 9, fontWeight: 700, padding: "3px 8px", borderRadius: 4, background: s.tagColor, color: s.tagText }}>{s.tag}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* HOW */}
-      <div style={{ background: "#050505", borderTop: "1px solid #1a1a1a", borderBottom: "1px solid #1a1a1a", padding: "64px 32px" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#555", marginBottom: 12, borderLeft: "2px solid #fff", paddingLeft: 10 }}>SO GEHT'S</div>
-          <div style={{ fontSize: 32, fontWeight: 900, color: "#fff", letterSpacing: -1, textTransform: "uppercase", marginBottom: 32 }}>In 3 Schritten zum Spielen</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 32 }}>
-            {c.steps.map((s, i) => (
-              <div key={i} style={{ textAlign: "center" }}>
-                <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.15)", color: "#fff", fontSize: 16, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>{s.num}</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "#fff", marginBottom: 8 }}>{s.title}</div>
-                <div style={{ fontSize: 12, color: "#888", lineHeight: 1.7 }}>{s.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* PRICING */}
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "64px 32px" }}>
-        <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#555", marginBottom: 12, borderLeft: "2px solid #fff", paddingLeft: 10 }}>PREISE</div>
-        <div style={{ fontSize: 32, fontWeight: 900, color: "#fff", letterSpacing: -1, textTransform: "uppercase", marginBottom: 32 }}>Transparent & fair</div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>
-          {c.pricing.map((p, i) => (
-            <div key={i} style={{ background: "#111", border: `1px solid ${p.featured ? "#fff" : "#222"}`, borderRadius: 12, padding: 24, position: "relative" }}>
-              {p.featured && <div style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%)", background: "#fff", color: "#0a0a0a", fontSize: 9, fontWeight: 700, padding: "3px 12px", borderRadius: 20, whiteSpace: "nowrap" }}>Beliebt</div>}
-              <div style={{ fontSize: 10, fontWeight: 700, color: "#555", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>{p.name}</div>
-              <div style={{ fontSize: 32, fontWeight: 900, color: "#fff", marginBottom: 4 }}>{p.val} <span style={{ fontSize: 12, color: "#666", fontWeight: 400 }}>{p.unit}</span></div>
-              <div style={{ fontSize: 11, color: "#444", marginBottom: 16, paddingBottom: 16, borderBottom: "1px solid #1a1a1a" }}>{p.desc}</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {p.features.map((f, j) => (
-                  <div key={j} style={{ fontSize: 12, color: "#888", display: "flex", gap: 8 }}>
-                    <span style={{ color: "#27A06A", fontWeight: 700 }}>✓</span>{f}
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginTop: 20, padding: 10, borderRadius: 7, textAlign: "center", fontSize: 12, fontWeight: 700, background: p.featured ? "#fff" : "transparent", color: p.featured ? "#0a0a0a" : "#eee", border: p.featured ? "none" : "1px solid #222", cursor: "pointer" }}>
-                Buchen
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* BANNER */}
-      <div style={{ background: "#fff", padding: "64px 32px", textAlign: "center" }}>
-        <div style={{ fontSize: 28, fontWeight: 900, color: "#0a0a0a", letterSpacing: -1, textTransform: "uppercase", marginBottom: 12, maxWidth: 600, margin: "0 auto 12px" }}>{c.banner.title}</div>
-        <div style={{ fontSize: 14, color: "#555", maxWidth: 460, margin: "0 auto 24px" }}>{c.banner.sub}</div>
-        <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-          <div style={{ background: "#0a0a0a", color: "#fff", fontWeight: 700, fontSize: 13, padding: "10px 22px", borderRadius: 7 }}>Jetzt vormerken</div>
-          <div style={{ border: "1px solid #ccc", color: "#333", fontSize: 13, padding: "10px 22px", borderRadius: 7 }}>Mehr erfahren</div>
-        </div>
-      </div>
-
-      {/* FOOTER */}
-      <footer style={{ background: "#050505", borderTop: "1px solid #1a1a1a", padding: "48px 32px 24px" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 40, paddingBottom: 32, borderBottom: "1px solid #1a1a1a" }}>
-          <div>
-            <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", letterSpacing: -1, textTransform: "uppercase", marginBottom: 10 }}>BALLIN</div>
-            <div style={{ fontSize: 12, color: "#444", lineHeight: 1.7, marginBottom: 16 }}>Vorarlbergs modernster Indoor Sports Center – Padel, Soccer & Padbol in Nenzing.</div>
-            <div style={{ fontSize: 11, color: "#333", lineHeight: 2 }}>
-              <div>📍 {c.contact.address}</div>
-              <div>{c.contact.email}</div>
-              <div>{c.contact.opening}</div>
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#444", marginBottom: 14 }}>Sport</div>
-            {["Padel Tennis", "Indoor Soccer", "Padbol", "Lounge & Bar"].map(l => <div key={l} style={{ fontSize: 12, color: "#333", marginBottom: 8 }}>{l}</div>)}
-          </div>
-          <div>
-            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#444", marginBottom: 14 }}>Info</div>
-            {["FAQ", "Preise", "Newsletter", "Impressum", "Datenschutz"].map(l => <div key={l} style={{ fontSize: 12, color: "#333", marginBottom: 8 }}>{l}</div>)}
-          </div>
-        </div>
-        <div style={{ maxWidth: 1100, margin: "20px auto 0", display: "flex", justifyContent: "space-between", fontSize: 11, color: "#222" }}>
-          <span>© 2026 BALLIN Indoor Sports Center · Nenzing, Vorarlberg</span>
-          <span>Instagram · Facebook · TikTok</span>
-        </div>
-      </footer>
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Neu in Vorarlberg · Eröffnung 2027</div>
+    <h1>BALLIN</h1>
+    <div class="hero-sub">Indoor Sports Center Nenzing</div>
+    <div class="hero-loc">Nenzing, Vorarlberg · Walgau</div>
+    <div class="hero-btns">
+      <a href="#kontakt" class="btn-w">Jetzt vormerken</a>
+      <a href="#sport" class="btn-o">Mehr erfahren</a>
     </div>
-  );
+    <div class="hero-stats">
+      <div class="hs"><div class="hs-v">4</div><div class="hs-l">Padel Courts</div></div>
+      <div class="hs"><div class="hs-v">1</div><div class="hs-l">Soccer Feld</div></div>
+      <div class="hs"><div class="hs-v">2</div><div class="hs-l">Padbol Courts</div></div>
+      <div class="hs"><div class="hs-v">24/7</div><div class="hs-l">Geöffnet</div></div>
+    </div>
+  </div>
+</div>
 
-  return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#0a0a0a", fontFamily: "system-ui,sans-serif" }}>
-      {/* TOP BAR */}
-      <div style={{ background: "#111", borderBottom: "1px solid #1e1e1e", padding: "0 16px", height: 48, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
-        <div style={{ display: "flex", gap: 8 }}>
-          {["preview", "log"].map(t => (
-            <button key={t} onClick={() => setTab(t)} style={{ background: tab === t ? "#fff" : "transparent", color: tab === t ? "#0a0a0a" : "#666", border: "1px solid " + (tab === t ? "#fff" : "#333"), padding: "4px 14px", borderRadius: 5, fontSize: 11, fontWeight: 700, cursor: "pointer", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              {t === "preview" ? "Website Vorschau" : "Änderungs-Log"}
-            </button>
-          ))}
-        </div>
-        <div style={{ fontSize: 10, color: "#333" }}>BALLIN Website Editor · Schreibe Änderungen unten</div>
-      </div>
-
-      {/* CONTENT */}
-      <div style={{ flex: 1, overflow: "auto" }}>
-        {tab === "preview" ? (
-          <Website />
-        ) : (
-          <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 10 }}>
-            {log.length === 0 && <div style={{ color: "#333", fontSize: 13 }}>Noch keine Änderungen. Schreibe unten was du ändern möchtest.</div>}
-            {log.map((l, i) => (
-              <div key={i} style={{ background: l.role === "user" ? "#1a1a1a" : "#0d2a1c", border: "1px solid " + (l.role === "user" ? "#222" : "#1a5a32"), borderRadius: 8, padding: "10px 14px", fontSize: 12 }}>
-                <span style={{ fontSize: 10, color: l.role === "user" ? "#555" : "#27A06A", fontWeight: 700, marginRight: 8 }}>{l.role === "user" ? "DU" : "BALLIN AI"}</span>
-                {l.text}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* INPUT BAR */}
-      <div style={{ borderTop: "1px solid #1e1e1e", padding: "12px 16px", background: "#111", display: "flex", gap: 10, flexShrink: 0 }}>
-        <input
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => e.key === "Enter" && !loading && applyChange()}
-          placeholder='z.B. "Ändere den Preis für den 10er Block auf 200€" oder "Füge Instagram zu den Kontaktdaten hinzu"'
-          style={{ flex: 1, background: "#0a0a0a", border: "1px solid #333", color: "#eee", padding: "10px 14px", borderRadius: 7, fontSize: 13, outline: "none" }}
-          disabled={loading}
-        />
-        <button
-          onClick={applyChange}
-          disabled={loading || !input.trim()}
-          style={{ background: loading ? "#333" : "#fff", color: "#0a0a0a", fontWeight: 700, fontSize: 13, padding: "10px 20px", border: "none", borderRadius: 7, cursor: loading ? "not-allowed" : "pointer", whiteSpace: "nowrap", opacity: !input.trim() ? 0.4 : 1 }}
-        >
-          {loading ? "Lädt..." : "Ändern ↵"}
-        </button>
+<!-- SPORT -->
+<div class="section" id="sport">
+  <div class="lbl">Unser Angebot</div>
+  <h2>Drei Sportarten.<br>Ein Ort.</h2>
+  <p class="lead">BALLIN bringt die spannendsten Trendsportarten nach Vorarlberg – vollautomatisch, modern und für alle offen.</p>
+  <div class="grid-3">
+    <div class="sport-card">
+      <div class="sport-img p">🎾</div>
+      <div class="sport-body">
+        <h3>Padel Tennis</h3>
+        <p>4 Indoor Courts · Glaswandkonstruktion · LED-Beleuchtung · Kunstrasen · Stundenbuchung via App</p>
+        <span class="tag" style="background:#0a2a1a;color:#27A06A">Hauptsport</span>
       </div>
     </div>
-  );
+    <div class="sport-card">
+      <div class="sport-img s">⚽</div>
+      <div class="sport-body">
+        <h3>Indoor Soccer</h3>
+        <p>1 Feld · 14×26m · Kunstrasen · Vollbanden · Tore · Für Teams von 5v5 bis 7v7 buchbar</p>
+        <span class="tag" style="background:#0a2a1a;color:#27A06A">Teamsport</span>
+      </div>
+    </div>
+    <div class="sport-card">
+      <div class="sport-img pb">🏐</div>
+      <div class="sport-body">
+        <h3>Padbol</h3>
+        <p>2 Courts · 10×6m · Fußball trifft Padel · Glaswände · Einziger Anbieter in ganz Vorarlberg</p>
+        <span class="tag" style="background:#2a1a10;color:#d4603a">Alleinstellungsmerkmal</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section-dark">
+  <div class="inner">
+    <div class="lbl">So geht's</div>
+    <h2>In 3 Schritten zum Spielen</h2>
+    <div class="grid-steps">
+      <div class="step">
+        <div class="step-n">1</div>
+        <h3>Court buchen</h3>
+        <p>Wähle deinen Wunschtag in der App, buche deinen Court – und wenn etwas dazwischenkommt: bis zu 15 Minuten vorher kostenlos stornieren.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <h3>Team einpacken</h3>
+        <p>Schnapp dir deine Freunde, Kollegen oder die Familie. Schläger sind vor Ort buchbar – ihr müsst nichts mitbringen.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <h3>Spielen!</h3>
+        <p>QR-Code scannen, Tür öffnet sich automatisch, Licht geht an – und los geht der Spaß. Achtung: Suchtgefahr garantiert.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTOMATION -->
+<div class="section" id="automation">
+  <div class="lbl">Innovation</div>
+  <h2>Vollautomatisch –<br>24 Stunden, 7 Tage</h2>
+  <p class="lead">BALLIN ist der erste vollautomatische Sportcenter im Walgau. Keine Öffnungszeiten, kein Rezeptionspersonal – nur Sport, wann du willst.</p>
+  <div class="grid-auto">
+    <div class="auto-card"><div class="auto-icon">📱</div><h4>App-Buchung via Playtomic</h4><p>Weltmarktführer für Padel-Buchungen. Buche, bezahle und erhalte deinen Zugangscode – alles in einer App.</p></div>
+    <div class="auto-card"><div class="auto-icon">🚪</div><h4>Smart Access System</h4><p>QR-Code oder App öffnet Haupttür und Court. Zeitlich begrenzt für deine Buchungszeit – sicher und einfach.</p></div>
+    <div class="auto-card"><div class="auto-icon">💡</div><h4>Automatische Beleuchtung</h4><p>Licht geht beim Check-in an, nach Buchungsende automatisch aus. Energieeffizient und komfortabel.</p></div>
+    <div class="auto-card"><div class="auto-icon">📷</div><h4>Kamera & Sicherheit</h4><p>Moderne IP-Kameras in der gesamten Halle. Fernüberwachung rund um die Uhr für deine Sicherheit.</p></div>
+    <div class="auto-card"><div class="auto-icon">🎾</div><h4>Schläger-Automat</h4><p>Padel-Schläger und Bälle direkt vor Ort per Automat leihen – bargeldlos und sofort verfügbar.</p></div>
+    <div class="auto-card"><div class="auto-icon">🌡️</div><h4>Klima-Automation</h4><p>Heizung und Lüftung passen sich automatisch der Belegung an – immer die richtige Temperatur.</p></div>
+  </div>
+  <div class="auto-banner">
+    <span>Vollautomatisch · Kein Vollzeitpersonal · Geöffnet wann du willst · <strong>24 Stunden, 7 Tage</strong></span>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="section-dark" id="preise">
+  <div class="inner">
+    <div class="lbl">Preise</div>
+    <h2>Transparent & fair</h2>
+    <p class="lead">Kein versteckter Mitgliedsbeitrag. Buche wenn du spielen willst – oder spare mit einem Abo.</p>
+    <div class="grid-price">
+      <div class="price-card">
+        <div class="price-name">Einzelbuchung</div>
+        <div class="price-val">25 <small>€ / Stunde</small></div>
+        <div class="price-desc">Pro Padel Court · 4 Spieler teilen</div>
+        <ul class="price-feat">
+          <li>1 Court · 60 Minuten</li>
+          <li>Bis 15 Min. vorher stornierbar</li>
+          <li>App-Buchung via Playtomic</li>
+          <li>QR-Code Zutritt</li>
+        </ul>
+        <a href="#kontakt" class="price-btn">Platz buchen</a>
+      </div>
+      <div class="price-card hot">
+        <div class="price-badge">Beliebt</div>
+        <div class="price-name">10er Block</div>
+        <div class="price-val">220 <small>€ / 10 Std.</small></div>
+        <div class="price-desc">Spare 30 € gegenüber Einzelbuchung</div>
+        <ul class="price-feat">
+          <li>10 Stunden Guthaben</li>
+          <li>12 Monate gültig</li>
+          <li>Alle Courts nutzbar</li>
+          <li>Übertragbar auf Freunde</li>
+          <li>Priorität bei Events</li>
+        </ul>
+        <a href="#kontakt" class="price-btn">Block kaufen</a>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Monats-Abo</div>
+        <div class="price-val">79 <small>€ / Monat</small></div>
+        <div class="price-desc">Unbegrenzt spielen – echte Freiheit</div>
+        <ul class="price-feat">
+          <li>Unlimitierte Bookings</li>
+          <li>Alle 3 Sportarten</li>
+          <li>10% Rabatt auf Events</li>
+          <li>Monatlich kündbar</li>
+          <li>Schläger inklusive</li>
+        </ul>
+        <a href="#kontakt" class="price-btn">Abo starten</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BANNER -->
+<div class="section-white" style="text-align:center">
+  <div class="lbl" style="justify-content:center">Vorarlbergs #1 Trendsport</div>
+  <div class="banner-h">Mehr als nur ein Sport. BALLIN verbindet Menschen.</div>
+  <div class="banner-sub">Egal ob Anfänger oder Fortgeschrittener – bei BALLIN findet jeder seinen Platz. Werde Teil der Walgauer Sport-Community.</div>
+  <div class="banner-btns">
+    <a href="#kontakt" class="btn-dark">Jetzt vormerken</a>
+    <a href="#faq" class="btn-light">Häufige Fragen</a>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="section">
+  <div class="lbl">Community</div>
+  <h2>Was unsere Spieler sagen</h2>
+  <div class="grid-testi">
+    <div class="testi">
+      <div class="stars">★★★★★</div>
+      <div class="testi-text">"Endlich kommt Padel nach Vorarlberg! Ich fahre jetzt immer nach Bregenz – mit BALLIN in Nenzing spare ich 40 Minuten pro Spielabend."</div>
+      <div class="testi-author">Markus H.</div>
+      <div class="testi-role">Padel-Spieler · Feldkirch</div>
+    </div>
+    <div class="testi">
+      <div class="stars">★★★★★</div>
+      <div class="testi-text">"Das Konzept mit 24/7 Öffnung ist genial. Wir spielen immer nach der Arbeit um 22 Uhr – das geht sonst nirgends in Vorarlberg."</div>
+      <div class="testi-author">Sandra K.</div>
+      <div class="testi-role">Sportenthusiastin · Bludenz</div>
+    </div>
+    <div class="testi">
+      <div class="stars">★★★★★</div>
+      <div class="testi-text">"Padbol kannte ich noch gar nicht – aber das klingt nach genau dem was unsere Fußball-Gruppe im Winter braucht. Bin dabei!"</div>
+      <div class="testi-author">Florian R.</div>
+      <div class="testi-role">Fußballer · Nenzing</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="section-dark" id="faq">
+  <div class="inner">
+    <div class="lbl">Häufige Fragen</div>
+    <h2>Alles was du wissen musst</h2>
+    <div class="faq">
+      <div class="faq-item">
+        <div class="faq-q" onclick="faq(this)">Wie kann ich einen Court buchen? <span class="faq-arr">▼</span></div>
+        <div class="faq-a">Ganz einfach über die Playtomic App – Account anlegen, BALLIN Nenzing auswählen, Termin wählen und bezahlen. Du erhältst automatisch einen QR-Code für den Zugang.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="faq(this)">Was ist Padbol? <span class="faq-arr">▼</span></div>
+        <div class="faq-a">Padbol ist eine Mischung aus Padel und Fußball auf einem 10×6m Glaswand-Court. Man spielt mit Füßen, Kopf und Brust – keine Hände. BALLIN ist der einzige Anbieter in ganz Vorarlberg!</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="faq(this)">Wann öffnet BALLIN? <span class="faq-arr">▼</span></div>
+        <div class="faq-a">Wir planen die Eröffnung für Ende 2027. Melde dich jetzt für unseren Newsletter an und sei einer der Ersten die einen Court buchen können.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="faq(this)">Brauche ich eigene Ausrüstung? <span class="faq-arr">▼</span></div>
+        <div class="faq-a">Nein! Du kannst Schläger und Bälle direkt vor Ort über unseren Automaten leihen. Einfach Sportkleidung und gute Laune mitbringen – den Rest haben wir.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="faq(this)">Gibt es Angebote für Firmen und Schulen? <span class="faq-arr">▼</span></div>
+        <div class="faq-a">Ja! Wir bieten spezielle Firmenpakete für Teambuilding-Events und Sondertarife für Schulklassen und Vereine. Kontaktiere uns für ein individuelles Angebot.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="faq(this)">Wie finde ich Mitspieler? <span class="faq-arr">▼</span></div>
+        <div class="faq-a">Über Playtomic kannst du Open Matches erstellen und Mitspieler auf deinem Level finden. Außerdem bauen wir eine BALLIN WhatsApp-Community auf.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="section" id="kontakt">
+  <div class="nl-wrap">
+    <div class="nl-text">
+      <div class="lbl">Vormerken</div>
+      <h2 style="font-size:24px;letter-spacing:-.5px">Sei dabei wenn BALLIN öffnet</h2>
+      <p style="font-size:12px;color:var(--gray);line-height:1.7;margin-top:6px">Trag dich ein und erhalte als Erster Eröffnungs-News, Frühbucher-Rabatte und Event-Infos.</p>
+    </div>
+    <div class="nl-form">
+      <input type="email" placeholder="Deine E-Mail Adresse" id="email">
+      <button onclick="subscribe()">Vormerken</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">BALLIN</div>
+      <p class="footer-desc">Vorarlbergs modernster Indoor Sports Center – Padel, Soccer & Padbol in Nenzing. Vollautomatisch · 24/7 · Walgau.</p>
+      <div class="footer-contact">
+        <div>📍 Nenzing, Vorarlberg</div>
+        <div><a href="mailto:info@ballin-sports.at">info@ballin-sports.at</a></div>
+        <div>Eröffnung: Ende 2027</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Sport</h4>
+      <a href="#sport">Padel Tennis</a>
+      <a href="#sport">Indoor Soccer</a>
+      <a href="#sport">Padbol</a>
+      <a href="#kontakt">Lounge & Bar</a>
+    </div>
+    <div class="footer-col">
+      <h4>Angebote</h4>
+      <a href="#preise">Stundentarife</a>
+      <a href="#preise">10er Block</a>
+      <a href="#preise">Monats-Abo</a>
+      <a href="#kontakt">Firmenangebote</a>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a href="#faq">FAQ</a>
+      <a href="#automation">24/7 System</a>
+      <a href="#kontakt">Newsletter</a>
+      <a href="#">Impressum</a>
+      <a href="#">Datenschutz</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 BALLIN Indoor Sports Center · Nenzing, Vorarlberg</span>
+    <div class="social">
+      <a href="#">Instagram</a>
+      <a href="#">Facebook</a>
+      <a href="#">TikTok</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+function faq(el){
+  var item=el.parentElement;
+  var isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(function(i){i.classList.remove('open');});
+  if(!isOpen)item.classList.add('open');
 }
+
+function subscribe(){
+  var email=document.getElementById('email').value;
+  if(!email||!email.includes('@')){alert('Bitte gib eine gültige E-Mail Adresse ein.');return;}
+  alert('Danke! Wir melden uns bei der Eröffnung. 🎾');
+  document.getElementById('email').value='';
+}
+
+window.addEventListener('scroll',function(){
+  var nav=document.getElementById('nav');
+  nav.style.background=window.scrollY>60?'rgba(10,10,10,.98)':'rgba(10,10,10,.95)';
+});
+</script>
+</body>
+</html>
